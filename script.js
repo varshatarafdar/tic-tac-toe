@@ -1,90 +1,66 @@
 let boxes = document.querySelectorAll(".box");
-let resetbtn = document.querySelector("#reset-btn");
-let newGameBtn = document.querySelector("#new-btn");
-let playAgainBtn = document.querySelector("#play-again-btn"); // NEW
+let resetBtn = document.querySelector("#reset-btn");
+let playAgainBtn = document.querySelector("#play-again-btn");
 let msgContainer = document.querySelector(".msg-container");
 let msg = document.querySelector("#msg");
+let board = ["","","","","","","","",""];
 let turn0 = true;
 let count = 0;
 
 const winPatterns = [
-    [0,1,2],
-    [0,3,6],
-    [0,4,8],
-    [1,4,7],
-    [2,5,8],
-    [2,4,6],
-    [3,4,5],
-    [6,7,8],
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
 ];
-const resetGame = () => {
-    turn0 = true;
-    count = 0;
-    enableBoxes();
-    msgContainer.classList.add("hide");
-};
-
-boxes.forEach((box) => {
-    box.addEventListener("click", () => {
-        if (turn0) {
-            box.innerText = "O";
-            box.classList.add("o-color");
-            turn0 = false;
-        } else {
-            box.innerText = "X";
-            box.classList.add("x-color");
-            turn0 = true;
-        }
-        box.disabled = true;
-        count++;
-
-        let isWinner = checkWinner();
-        if (count === 9 && !isWinner) {
-            gameDraw();
-        }
-    });
+boxes.forEach((box,index) => {
+  box.addEventListener("click", () => {
+    const player = turn0 ? "O" : "X";
+    box.innerText = player;
+    box.classList.add(turn0 ? "o-color" : "x-color");
+    box.disabled = true;
+    board[index] = player;
+    turn0 = !turn0;
+    count++;
+    const winner = checkWinner();
+    if(winner) showWinner(winner);
+    else if(count === 9) gameDraw();
+  });
 });
-const gameDraw = () => {
-    msg.innerText = "It's a Draw!";
-    msg.classList.remove("winner-text");
-    msg.classList.add("draw-text");
-    msgContainer.classList.remove("hide");
-    disableBoxes();
-};
-const enableBoxes = () => {
-    for (let box of boxes) {
-        box.disabled = false;
-        box.innerText = "";
-        box.classList.remove("x-color", "o-color");
-    }
-};
-const disableBoxes = () => {
-    for (let box of boxes) {
-        box.disabled = true;
-    }
-};
-const showWinner = (winner) => {
-    msg.innerText = `Winner: ${winner}`;
-    msg.classList.remove("draw-text");
-    msg.classList.add("winner-text");
-    msgContainer.classList.remove("hide");
-    disableBoxes();
-};
 const checkWinner = () => {
-    for (let pattern of winPatterns) {
-        let pos1Val = boxes[pattern[0]].innerText;
-        let pos2Val = boxes[pattern[1]].innerText;
-        let pos3Val = boxes[pattern[2]].innerText;
-
-        if (pos1Val !== "" && pos2Val !== "" && pos3Val !== "") {
-            if (pos1Val === pos2Val && pos2Val === pos3Val) {
-                showWinner(pos1Val);
-                return true;
-            }
-        }
+  for(let pattern of winPatterns){
+    const [a,b,c] = pattern;
+    if(board[a] && board[a] === board[b] && board[b] === board[c]){
+      boxes[a].classList.add("win");
+      boxes[b].classList.add("win");
+      boxes[c].classList.add("win");
+      return board[a];
     }
-    return false;
-};
-newGameBtn.addEventListener("click", resetGame);
-resetbtn.addEventListener("click", resetGame);
-playAgainBtn.addEventListener("click", resetGame);
+  }
+  return null;
+}
+const showWinner = (winner) => {
+  msg.innerText = `Winner: ${winner}`;
+  msg.classList.remove("draw-text");
+  msg.classList.add("winner-text");
+  msgContainer.classList.remove("hide");
+  disableBoxes();
+}
+const gameDraw = () => {
+  msg.innerText = "It's a Draw!";
+  msg.classList.remove("winner-text");
+  msg.classList.add("draw-text");
+  msgContainer.classList.remove("hide");
+}
+const disableBoxes = () => boxes.forEach(b => b.disabled = true);
+const resetGame = () => {
+  board.fill("");
+  count = 0;
+  turn0 = true;
+  boxes.forEach(b => {
+    b.disabled = false;
+    b.innerText = "";
+    b.classList.remove("x-color","o-color","win");
+  });
+  msgContainer.classList.add("hide");
+}
+[resetBtn, playAgainBtn].forEach(btn => btn.addEventListener("click", resetGame));
